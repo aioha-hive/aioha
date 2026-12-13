@@ -11,7 +11,7 @@ import {
   GoogleDriveProvider,
   createGoogleDriveTokenProvider,
   type GoogleDriveProviderOptions
-} from '../src/providers/google-drive.js'
+} from '../src/providers/custom/google-drive.js'
 import {
   GoogleDriveBridgeAuthError,
   createGoogleDriveBridgeTokenProvider
@@ -348,7 +348,7 @@ describe('GoogleDriveProvider', () => {
     expect(login.success).toBe(true)
     if (!login.success) return
     expect(login.username).toBe('alice')
-    expect(login.provider).toBe(Providers.GoogleDrive)
+    expect(login.provider).toBe(Providers.Custom)
     expect(login.publicKey).toBe(getPublicKeyFromWif(ALICE_WIF))
     expect(provider.getUser()).toBe('alice')
     expect(passwordProvider).toHaveBeenCalledWith(false)
@@ -554,7 +554,7 @@ describe('GoogleDriveProvider', () => {
     await provider.storeKey(KeyTypes.Posting, 'alice', ALICE_WIF)
     await provider.login('alice', {})
     const info = provider.getLoginInfo()
-    expect(info).toEqual({ provider: Providers.GoogleDrive, pubKey: getPublicKeyFromWif(ALICE_WIF) })
+    expect(info).toEqual({ provider: Providers.Custom, pubKey: getPublicKeyFromWif(ALICE_WIF) })
 
     const restored = createProvider(storage)
     expect(restored.loadLogin('alice', info!)).toBe(true)
@@ -674,7 +674,7 @@ describe('GoogleDriveProvider with Google Drive storage', () => {
 })
 
 describe('Aioha integration', () => {
-  it('registers as a built-in provider, logs in, switches accounts and reports the built-in name', async () => {
+  it('registers as a named custom provider, logs in, switches accounts and reports the registered name', async () => {
     const storage = new MemoryStorage()
     const passwordProvider = async () => ({ password: PASSWORD })
     const provider = createProvider(storage, passwordProvider)
@@ -682,31 +682,37 @@ describe('Aioha integration', () => {
     await provider.storeKey(KeyTypes.Posting, 'bob', BOB_WIF)
 
     const aioha = new Aioha()
-    await aioha.registerGoogleDrive({ storage, passwordProvider, signer: new PlaintextKeyProvider() })
-    expect(aioha.isProviderRegistered(Providers.GoogleDrive)).toBe(true)
-    expect(aioha.getProviders()).toContain(Providers.GoogleDrive)
-    expect(() => aioha.registerCustomProvider(Providers.GoogleDrive, provider)).toThrow(
-      /reserved for a built-in provider/
-    )
+    aioha.registerCustomProvider('googledrive', provider)
+    expect(aioha.isProviderRegistered('googledrive')).toBe(true)
+    expect(aioha.getProviders()).toContain('googledrive')
 
-    // Built-in providers require an explicit key type
-    const missingKeyType = await aioha.login(Providers.GoogleDrive, 'alice', { msg: 'Login' })
-    expect(missingKeyType.success).toBe(false)
-    if (!missingKeyType.success) expect(missingKeyType.errorCode).toBe(5003)
-
-    const alice = await aioha.login(Providers.GoogleDrive, 'alice', { msg: 'Login', keyType: KeyTypes.Posting })
+    // Custom providers do not require an explicit key type
+    const alice = await aioha.login('googledrive', 'alice', { msg: 'Login' })
     expect(alice.success).toBe(true)
-    expect(aioha.getCurrentProvider()).toBe(Providers.GoogleDrive)
+    if (alice.success) expect(alice.provider).toBe('googledrive')
+    expect(aioha.getCurrentProvider()).toBe('googledrive')
     expect(aioha.getCurrentUser()).toBe('alice')
     expect(aioha.getPublicKey()).toBe(getPublicKeyFromWif(ALICE_WIF))
-    expect(aioha.getPI().getLoginInfo()!.provider).toBe(Providers.GoogleDrive)
+    expect(aioha.getPI().getLoginInfo()!.provider).toBe('googledrive')
 
-    const bob = await aioha.login(Providers.GoogleDrive, 'bob', { keyType: KeyTypes.Posting })
+    const bob = await aioha.login('googledrive', 'bob', { keyType: KeyTypes.Posting })
     expect(bob.success).toBe(true)
-    expect(aioha.getOtherLogins()).toEqual({ alice: Providers.GoogleDrive })
+    expect(aioha.getOtherLogins()).toEqual({ alice: 'googledrive' })
     expect(aioha.switchUser('alice')).toBe(true)
     expect(aioha.getCurrentUser()).toBe('alice')
-    expect(aioha.getCurrentProvider()).toBe(Providers.GoogleDrive)
+    expect(aioha.getCurrentProvider()).toBe('googledrive')
+  })
+
+  it('reports the legacy custom name when registered without a name', async () => {
+    const storage = new MemoryStorage()
+    const provider = createProvider(storage)
+    await provider.storeKey(KeyTypes.Posting, 'alice', ALICE_WIF)
+
+    const aioha = new Aioha()
+    aioha.registerCustomProvider(provider)
+    const login = await aioha.login(Providers.Custom, 'alice', {})
+    expect(login.success).toBe(true)
+    expect(aioha.getPI().getLoginInfo()!.provider).toBe(Providers.Custom)
   })
 })
 

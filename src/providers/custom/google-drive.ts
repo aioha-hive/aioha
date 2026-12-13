@@ -1,11 +1,11 @@
 import type { LegacyOperation, LegacyTransaction } from '@aioha/types/dist/hive/legacy.js'
 import type { HF26Operation, HF26Transaction } from '@aioha/types/dist/hive/hf26.js'
-import { AiohaProviderBase, type KeySignerProvider } from './provider.js'
-import { AiohaClient } from '../rpc.js'
-import { SimpleEventEmitter } from '../lib/event-emitter.js'
-import { error, loginError } from '../lib/errors.js'
-import { GoogleDriveStorage, type GoogleTokenProvider } from '../lib/external-storage/google-drive-storage.js'
-import { StorageFileNotFoundError, type WalletStorage } from '../lib/external-storage/storage.js'
+import { AiohaProviderBase, type KeySignerProvider } from '../provider.js'
+import { AiohaClient } from '../../rpc.js'
+import { SimpleEventEmitter } from '../../lib/event-emitter.js'
+import { error, loginError } from '../../lib/errors.js'
+import { GoogleDriveStorage, type GoogleTokenProvider } from '../../lib/external-storage/google-drive-storage.js'
+import { StorageFileNotFoundError, type WalletStorage } from '../../lib/external-storage/storage.js'
 import {
   createEmptyWallet,
   getRoleDefinitions,
@@ -15,7 +15,7 @@ import {
   setWalletKey,
   type WalletData,
   type WalletRole
-} from '../lib/external-storage/wallet-data.js'
+} from '../../lib/external-storage/wallet-data.js'
 import {
   AccountDiscStream,
   DiscoverOptions,
@@ -31,7 +31,7 @@ import {
   SignOperationResult,
   SignOperationResultObj,
   SignOperationResultObjHF26
-} from '../types.js'
+} from '../../types.js'
 
 /** Either a password used to derive the wallet encryption key, or the WIF encryption key itself. */
 export type GoogleDrivePasswordCredentials = { password: string } | { encryptionKey: string }
@@ -116,6 +116,7 @@ export class GoogleDriveProvider extends AiohaProviderBase {
   private readonly passwordProvider: GoogleDrivePasswordProvider
   private readonly fileName: string
 
+  private providerName: LoginProvider = Providers.Custom
   private publicKey?: string
   private wallet?: WalletData
   private encryptionKeyWif?: string
@@ -140,6 +141,11 @@ export class GoogleDriveProvider extends AiohaProviderBase {
   setEventEmitter(emitter: SimpleEventEmitter) {
     super.setEventEmitter(emitter)
     this.signer.setEventEmitter(emitter)
+  }
+
+  /** Remembers the name this provider was registered under with Aioha. */
+  setProviderName(name: string) {
+    this.providerName = name
   }
 
   setApi(api: string, fallbackApis?: string[]): void {
@@ -215,16 +221,16 @@ export class GoogleDriveProvider extends AiohaProviderBase {
     try {
       const wif = await this.ensureKey(keyType, username)
       const result = await this.signer.login(username, options)
-      if (!result.success) return { ...result, provider: Providers.GoogleDrive }
+      if (!result.success) return { ...result, provider: this.providerName }
       this.publicKey = result.publicKey ?? (await this.signer.getPublicKey(wif))
       return {
         ...result,
-        provider: Providers.GoogleDrive,
+        provider: this.providerName,
         username: result.username ?? username,
         publicKey: this.publicKey
       }
     } catch (e) {
-      return loginError(5000, e instanceof Error ? e.message : 'failed to login', Providers.GoogleDrive)
+      return loginError(5000, e instanceof Error ? e.message : 'failed to login', this.providerName)
     }
   }
 
@@ -233,16 +239,16 @@ export class GoogleDriveProvider extends AiohaProviderBase {
     try {
       const wif = await this.ensureKey(keyType, username)
       const result = await this.signer.loginAndDecryptMemo(username, options)
-      if (!result.success) return { ...result, provider: Providers.GoogleDrive }
+      if (!result.success) return { ...result, provider: this.providerName }
       this.publicKey = result.publicKey ?? (await this.signer.getPublicKey(wif))
       return {
         ...result,
-        provider: Providers.GoogleDrive,
+        provider: this.providerName,
         username: result.username ?? username,
         publicKey: this.publicKey
       }
     } catch (e) {
-      return loginError(5000, e instanceof Error ? e.message : 'failed to login', Providers.GoogleDrive)
+      return loginError(5000, e instanceof Error ? e.message : 'failed to login', this.providerName)
     }
   }
 
@@ -268,7 +274,7 @@ export class GoogleDriveProvider extends AiohaProviderBase {
 
   getLoginInfo(): PersistentLoginGoogleDrive | undefined {
     if (!this.getUser()) return undefined
-    return { provider: Providers.GoogleDrive, pubKey: this.publicKey }
+    return { provider: this.providerName, pubKey: this.publicKey }
   }
 
   loadLogin(username: string, info: PersistentLogin): boolean {
@@ -456,4 +462,4 @@ export class GoogleDriveProvider extends AiohaProviderBase {
 }
 
 export type { GoogleTokenProvider, KeySignerProvider, WalletStorage }
-export { createGoogleDriveTokenProvider, GOOGLE_DRIVE_APPDATA_SCOPE } from '../lib/external-storage/google-oauth.js'
+export { createGoogleDriveTokenProvider, GOOGLE_DRIVE_APPDATA_SCOPE } from '../../lib/external-storage/google-oauth.js'
