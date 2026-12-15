@@ -6,13 +6,13 @@ export const DEFAULT_API = 'https://techcoderx.com'
 export const FALLBACK_APIS = [
   'https://api.hive.blog',
   'https://api.deathwing.me',
-  'https://hive-api.arcange.eu',
   'https://api.openhive.network',
   'https://rpc.mahdiyari.info',
   'https://hive-api.3speak.tv',
   'https://api.c0ff33a.uk',
-  'https://anyx.io',
-  'https://hiveapi.actifit.io'
+  'https://hiveapi.actifit.io',
+  'https://hive.atexoras.com:2096',
+  'https://api.syncad.com'
 ]
 export const MAINNET_CHAIN_ID = 'beeab0de00000000000000000000000000000000000000000000000000000000'
 
@@ -67,11 +67,7 @@ export const call = async (
   }
 }
 
-const callRest = async <T>(
-  method: string,
-  api: string = DEFAULT_API,
-  fallbackApis: string[] = FALLBACK_APIS
-): Promise<T> => {
+const callRest = async <T>(method: string, api: string = DEFAULT_API, fallbackApis: string[] = FALLBACK_APIS): Promise<T> => {
   const req = await fetch(api + method)
   if (req.status >= 400) {
     if (fallbackApis.length === 0) throw new AiohaRpcError(-32603, 'Failed to fetch')
