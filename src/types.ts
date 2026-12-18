@@ -83,6 +83,16 @@ export interface DiscoverOptions {
   roles?: KeyTypes[]
 }
 
+export interface DiscUserAuth {
+  pubkey: string
+  path: string
+  role: string
+}
+
+export interface DiscUsers {
+  [user: string]: DiscUserAuth[]
+}
+
 export interface AccountDiscStreamObj {
   username: string
   index?: number

@@ -14,7 +14,8 @@ import {
   PersistentLoginMetamaskSnap,
   LoginResultError,
   SignOperationResultObjHF26,
-  AccountAuths
+  AccountAuths,
+  DiscUsers
 } from '../types.js'
 import { AiohaProviderBase } from './provider.js'
 import type { MetaMaskInpageProvider, RequestArguments } from '@metamask/providers'
@@ -37,6 +38,7 @@ type SnapResponse = Record<string, SnapData>
 interface SnapResponsePublicKeys {
   publicKeys: {
     accountIndex: number
+    addressIndex: number
     accounts?: string[]
     publicKey: string
     role: KeyTypes
@@ -206,26 +208,32 @@ export class MetaMaskSnap extends AiohaProviderBase {
         this.rpc.api,
         [...this.rpc.fallbackApis]
       )
+      const accountsMap: DiscUsers = {}
       if (!accounts.error && accounts.result && Array.isArray(accounts.result.accounts)) {
         for (let i in response.publicKeys) {
-          response.publicKeys[i].accounts = accounts.result.accounts[i]
-          if (typeof stream === 'function')
-            response.publicKeys[i].accounts!.forEach((u) => {
+          const accountNames: string[] = accounts.result.accounts[i]
+          const path = `m/44'/3054'/${response.publicKeys[i].accountIndex}'/0/${response.publicKeys[i].addressIndex}`
+          accountNames!.forEach((u) => {
+            const r = { pubkey: response.publicKeys[i].publicKey, path: path, role: response.publicKeys[i].role }
+            if (!accountsMap[u]) accountsMap[u] = [r]
+            else accountsMap[u].push(r)
+            if (typeof stream === 'function')
               stream(
                 {
                   username: u,
+                  path: path,
                   index: accIdx,
                   pubkey: response.publicKeys[i].publicKey,
                   role: response.publicKeys[i].role
                 },
                 () => {}
               )
-            })
+          })
         }
       }
       return {
         success: true,
-        result: response.publicKeys
+        result: accountsMap
       }
     } catch (e: any) {
       return error(5902, e.message)
@@ -377,11 +385,7 @@ export class MetaMaskSnap extends AiohaProviderBase {
       const { transactionDigest } = await import(/* webpackChunkName: 'tx-digest' */ '@aioha/tx-digest')
       const txId = (await transactionDigest(unsignedTx)).txId
       const broadcasted = await broadcastTxHF26(signedTx.result, this.rpc.api, [...this.rpc.fallbackApis])
-      if (broadcasted.error)
-        return error(
-          broadcasted.error.code ?? -32603,
-          broadcasted.error.message ?? UNK_BC_ERROR
-        )
+      if (broadcasted.error) return error(broadcasted.error.code ?? -32603, broadcasted.error.message ?? UNK_BC_ERROR)
       else
         return {
           success: true,

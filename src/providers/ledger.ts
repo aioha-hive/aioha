@@ -14,7 +14,9 @@ import {
   OperationResultObj,
   AccountDiscStream,
   SignOperationResultObj,
-  DiscoverOptions
+  DiscoverOptions,
+  DiscUsers,
+  DiscUserAuth
 } from '../types.js'
 import { type AiohaClient, broadcastTx, getKeyRefs } from '../rpc.js'
 import { constructTxHeader } from '../opbuilder.js'
@@ -43,16 +45,6 @@ interface DiscoveredAccs {
 interface DiscSession {
   stopped: boolean
   stream?: AccountDiscStream
-}
-
-interface DiscUserAuth {
-  pubkey: string
-  path: string
-  role: string
-}
-
-interface DiscUsers {
-  [user: string]: DiscUserAuth[]
 }
 
 const traverseConfig = {
