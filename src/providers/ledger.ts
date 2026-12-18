@@ -83,12 +83,24 @@ const errorCodes: {
 }
 
 // https://gitlab.com/engrave/ledger/hiveledger/-/blob/main/src/modules/hive/accountDiscovery/discoverAccounts/discoverAccounts.ts
-const searchAccounts = async (role: SlipRole, app: LedgerApp, targetUser?: string, api?: string, stream?: DiscSession) => {
+const searchAccounts = async (
+  role: SlipRole,
+  app: LedgerApp,
+  targetUser?: string,
+  api?: string,
+  stream?: DiscSession,
+  accountIndex?: number
+) => {
   const foundAccounts: DiscoveredAccs[] = []
-  outerLoop: for (let accountIndex = 0, accountGap = 0; accountGap < traverseConfig.maxAccountGap; accountIndex++) {
+  const lastAccountIndex = accountIndex ?? Infinity
+  outerLoop: for (
+    let accountIdx = accountIndex ?? 0, accountGap = 0;
+    accountIdx <= lastAccountIndex && accountGap < traverseConfig.maxAccountGap;
+    accountIdx++
+  ) {
     for (let keyIndex = 0, keyGap = 0; keyGap < traverseConfig.maxKeyGap; keyIndex += 1) {
       if (stream && stream.stopped) return foundAccounts
-      const path = makePath(role, accountIndex, keyIndex)
+      const path = makePath(role, accountIdx, keyIndex)
       const pubkey = await app.getPublicKey(path, false)
       if (stream && stream.stopped) return foundAccounts
       const accounts = await getKeyRefs([pubkey], api)
@@ -286,7 +298,14 @@ export class Ledger extends AiohaProviderBase {
     try {
       for (let r in roles)
         if (!options || !Array.isArray(options.roles) || options.roles.length === 0 || options.roles.includes(r as KeyTypes)) {
-          const discoveredAccounts = await searchAccounts(roles[r], this.provider!, undefined, this.rpc.api, session)
+          const discoveredAccounts = await searchAccounts(
+            roles[r],
+            this.provider!,
+            undefined,
+            this.rpc.api,
+            session,
+            options?.accountIndex
+          )
           for (let a in discoveredAccounts) {
             const auth: DiscUserAuth = {
               pubkey: discoveredAccounts[a].pubkey,
@@ -392,11 +411,7 @@ export class Ledger extends AiohaProviderBase {
       const app = await this.getLib()
       const txId = app.getTxId(unsignedTx)
       const broadcasted = await broadcastTx(signedTx.result, this.rpc.api)
-      if (broadcasted.error)
-        return error(
-          broadcasted.error.code ?? -32603,
-          broadcasted.error.message ?? UNK_BC_ERROR
-        )
+      if (broadcasted.error) return error(broadcasted.error.code ?? -32603, broadcasted.error.message ?? UNK_BC_ERROR)
       else
         return {
           success: true,
