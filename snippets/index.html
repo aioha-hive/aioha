@@ -102,8 +102,10 @@
           console.log(aioha.getOtherLogins())
         }
         document.getElementById('discover-accs').onclick = async () => {
+          const idx = parseInt(document.getElementById('discover-accs-accidx').value)
           console.log(
             await aioha.discoverAccounts(document.getElementById('discover-accs-prov').value, null, {
+              accountIndex: !isNaN(idx) && idx >= 0 ? idx : undefined,
               roles: [KeyTypes.Owner, KeyTypes.Active, KeyTypes.Posting, KeyTypes.Memo]
             })
           )
@@ -288,6 +290,7 @@
       <option value="peakvault">Peak Vault</option>
       <option value="metamasksnap">MetaMask Snap</option>
     </select>
+    <input type="number" id="discover-accs-accidx" placeholder="Account Index" style="width: 100px" />
     <button id="discover-accs">Discover Accounts</button>
     <h2>Encrypt Memo</h2>
     <input type="text" id="memo-to-enc" placeholder="Enter memo to encrypt" style="width: 300px" />
