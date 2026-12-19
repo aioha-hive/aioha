@@ -19,6 +19,8 @@ import {
 import {
   AccountDiscStream,
   DiscoverOptions,
+  DiscoverAccResult,
+  DiscUsers,
   KeyTypes,
   LoginOptions,
   LoginResult,
@@ -358,12 +360,12 @@ export class GoogleDriveProvider extends AiohaProviderBase {
     }
   }
 
-  async discoverAccounts(stream?: AccountDiscStream, options?: DiscoverOptions): Promise<OperationResultObj> {
+  async discoverAccounts(stream?: AccountDiscStream, options?: DiscoverOptions): Promise<DiscoverAccResult> {
     try {
       const wallet = await this.unlock()
-      const result: { [username: string]: Array<{ pubkey: string; role: string }> } = {}
+      const result: DiscUsers = {}
       for (const [account, accountData] of Object.entries(wallet.hive.accounts)) {
-        const roles: Array<{ pubkey: string; role: string }> = []
+        const roles: DiscUsers[string] = []
         for (const [role, entry] of Object.entries(accountData.roleDefinitions)) {
           if (!entry) continue
           if (options?.roles && options.roles.length > 0 && !options.roles.includes(role as KeyTypes)) continue

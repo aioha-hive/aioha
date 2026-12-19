@@ -81,11 +81,14 @@ export type LoginResult = LoginResultSuccess | LoginResultError
 export interface DiscoverOptions {
   accountIndex?: number
   roles?: KeyTypes[]
+
+  // also known as address index
+  keyIndex?: number
 }
 
 export interface DiscUserAuth {
   pubkey: string
-  path: string
+  path?: string
   role: string
 }
 
@@ -93,14 +96,13 @@ export interface DiscUsers {
   [user: string]: DiscUserAuth[]
 }
 
-export interface AccountDiscStreamObj {
+export interface AccountDiscStreamObj extends DiscUserAuth {
   username: string
   index?: number
-  path?: string
-  pubkey?: string
-  role?: string
 }
-export type AccountDiscStream = (discovered: AccountDiscStreamObj, stop: () => void) => any
+type DiscStream<T> = (discovered: T, stop: () => void) => any
+export type AccountDiscStream = DiscStream<AccountDiscStreamObj>
+export type KeyDiscStream = DiscStream<DiscUserAuth>
 
 export interface OperationError extends BaseResult {
   success: false
@@ -120,8 +122,14 @@ export interface OperationSuccessObj extends BaseResult {
   publicKey?: string
 }
 
+export interface DiscoverAccSuccess extends BaseResult {
+  success: true
+  result: DiscUsers
+}
+
 export type OperationResult = OperationSuccess | OperationError
 export type OperationResultObj = OperationSuccessObj | OperationError
+export type DiscoverAccResult = DiscoverAccSuccess | OperationError
 
 interface SignOperationSuccess<T = string> extends BaseResult {
   success: true

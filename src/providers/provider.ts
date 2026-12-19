@@ -11,6 +11,7 @@ import {
   AuthAction,
   AuthType,
   DiscoverOptions,
+  DiscoverAccResult,
   KeyTypes,
   LoginOptions,
   LoginOptionsNI,
@@ -92,8 +93,8 @@ export abstract class AiohaProviderBase implements AiohaOperations {
     return error(4200, 'non-interactive login is not supported for this provider')
   }
 
-  async discoverAccounts(_?: AccountDiscStream, _2?: DiscoverOptions): Promise<OperationResultObj> {
-    return error(4200, 'account discovery is not supported for this provider')
+  async discoverAccounts(_?: AccountDiscStream, _2?: DiscoverOptions): Promise<DiscoverAccResult> {
+    return error(4200, 'discovery is not supported for this provider')
   }
 
   request(args: RequestArguments): Promise<unknown> {

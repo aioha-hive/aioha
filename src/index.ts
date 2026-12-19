@@ -27,6 +27,7 @@ import {
   VscTxIntent,
   SignOperationResultObjHF26,
   DiscoverOptions,
+  DiscoverAccResult,
   VscFer,
   AuthAction,
   AuthType
@@ -473,7 +474,7 @@ export class Aioha implements AiohaOperations {
     provider: LoginProvider,
     stream?: AccountDiscStream,
     options?: DiscoverOptions
-  ): Promise<OperationResultObj> {
+  ): Promise<DiscoverAccResult> {
     if (!this.providers[provider]) return error(4201, provider + ' provider is not registered')
     return await this.providers[provider].discoverAccounts(stream, options)
   }

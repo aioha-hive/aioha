@@ -10,6 +10,7 @@ import {
   SignOperationResult,
   AccountDiscStream,
   DiscoverOptions,
+  DiscoverAccResult,
   Providers,
   PersistentLoginMetamaskSnap,
   LoginResultError,
@@ -140,8 +141,8 @@ export class MetaMaskSnap extends AiohaProviderBase {
         ...result
       }
     }
-    const foundAccounts = result.result as SnapResponsePublicKeys['publicKeys']
-    if (foundAccounts.length === 0 || !foundAccounts[0].accounts || !foundAccounts[0].accounts.includes(username)) {
+    const foundAccounts = result.result[username]
+    if (!foundAccounts || foundAccounts.length === 0) {
       return loginError(5901, 'Username is not associated with the snap', Providers.MetaMaskSnap)
     }
   }
@@ -192,7 +193,7 @@ export class MetaMaskSnap extends AiohaProviderBase {
     this.rmItems([LS_ACC_IDX])
   }
 
-  async discoverAccounts(stream?: AccountDiscStream, options?: DiscoverOptions): Promise<OperationResultObj> {
+  async discoverAccounts(stream?: AccountDiscStream, options?: DiscoverOptions): Promise<DiscoverAccResult> {
     if (!(await this.initSnap())) return SNAP_NOT_CONNECTED_ERR
     try {
       const roles =

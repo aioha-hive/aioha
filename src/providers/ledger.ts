@@ -15,6 +15,7 @@ import {
   AccountDiscStream,
   SignOperationResultObj,
   DiscoverOptions,
+  DiscoverAccResult,
   DiscUsers,
   DiscUserAuth
 } from '../types.js'
@@ -278,7 +279,7 @@ export class Ledger extends AiohaProviderBase {
     } catch {}
   }
 
-  async discoverAccounts(stream?: AccountDiscStream, options?: DiscoverOptions): Promise<OperationResultObj> {
+  async discoverAccounts(stream?: AccountDiscStream, options?: DiscoverOptions): Promise<DiscoverAccResult> {
     if (!(await this.checkConnection())) return connectionFailedError
     const roles: { [name: string]: SlipRole } = {
       owner: SlipRole.owner,
