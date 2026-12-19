@@ -1,4 +1,4 @@
-import { secp256k1 } from '@noble/curves/secp256k1'
+import { secp256k1 } from '@noble/curves/secp256k1.js'
 import { ripemd160 } from '@noble/hashes/legacy.js'
 import { sha256, sha512 } from '@noble/hashes/sha2.js'
 
@@ -336,12 +336,18 @@ export const signDigest = (digest: Uint8Array, privateKeyWif: string): string =>
   const privateKey = privateKeyFromWif(privateKeyWif)
   for (let attempt = 0; attempt < 256; attempt++) {
     const extraEntropy = attempt === 0 ? undefined : sha256(concatBytes(digest, writeVarint(attempt)))
-    const signature = secp256k1.sign(digest, privateKey, { lowS: true, extraEntropy })
-    if (signature.recovery > 1) continue
-    const compact = signature.toCompactRawBytes()
+    const signature = secp256k1.sign(digest, privateKey, {
+      prehash: false,
+      lowS: true,
+      format: 'recovered',
+      extraEntropy
+    })
+    const recovery = signature[0]
+    if (recovery > 1) continue
+    const compact = signature.slice(1)
     if (!isCanonicalSignature(compact)) continue
     const result = new Uint8Array(65)
-    result[0] = 31 + signature.recovery
+    result[0] = 31 + recovery
     result.set(compact, 1)
     return toHex(result)
   }

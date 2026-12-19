@@ -59,7 +59,7 @@
     "@aioha/ledger-app-hive": "^0.0.3",
     "@aioha/tx-digest": "^2.1.1",
     "@aioha/types": "^1.0.0",
-    "@noble/curves": "^1.4.2",
-    "@noble/hashes": "^2.4.0"
+    "@noble/curves": "^2.5.1",
+    "@noble/hashes": "^2.5.1"
   }
 }
