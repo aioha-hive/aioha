@@ -11,11 +11,13 @@ import {
   OperationError,
   PersistentLoginLedger,
   PersistentLogin,
-  OperationResultObj,
   AccountDiscStream,
   SignOperationResultObj,
   DiscoverOptions,
   DiscoverAccResult,
+  DiscoverKeysOptions,
+  DiscoverKeyResult,
+  KeyDiscStream,
   DiscUsers,
   DiscUserAuth
 } from '../types.js'
@@ -315,6 +317,55 @@ export class Ledger extends AiohaProviderBase {
       }
     } catch {
       return error(5902, 'Failed to search accounts')
+    }
+  }
+
+  async discoverPubKeys(stream?: KeyDiscStream, options?: DiscoverKeysOptions): Promise<DiscoverKeyResult> {
+    if (!(await this.checkConnection())) return connectionFailedError
+    const roles: { [name: string]: SlipRole } = {
+      owner: SlipRole.owner,
+      active: SlipRole.active,
+      posting: SlipRole.posting,
+      memo: SlipRole.memo
+    }
+    const confirm =
+      !!options?.confirm &&
+      typeof options.accountIndex === 'number' &&
+      Array.isArray(options.roles) &&
+      options.roles.length === 1 &&
+      typeof options.keyIndex === 'number'
+    const accountIndex = Math.max(0, Math.trunc(options?.accountIndex ?? 0))
+    const keyIndex = Math.max(0, Math.trunc(options?.keyIndex ?? 0))
+    const result: DiscUserAuth[] = []
+    let stopped = false
+    try {
+      for (let r in roles) {
+        if (stopped) break
+        if (!options || !Array.isArray(options.roles) || options.roles.length === 0 || options.roles.includes(r as KeyTypes)) {
+          const path = makePath(roles[r], accountIndex, keyIndex)
+          const pubkey = await this.provider!.getPublicKey(path, confirm)
+          const key: DiscUserAuth = {
+            pubkey,
+            path,
+            role: r
+          }
+          result.push(key)
+          try {
+            if (typeof stream === 'function') stream(key, () => (stopped = true))
+          } catch {}
+          if (stopped) break
+        }
+      }
+      return {
+        success: true,
+        result
+      }
+    } catch (e: any) {
+      const statusCode: number = e.statusCode
+      return error(
+        errorCodes[statusCode] ? errorCodes[statusCode].code : 5902,
+        errorCodes[statusCode] ? errorCodes[statusCode].msg : (e.message ?? e.toString())
+      )
     }
   }
 

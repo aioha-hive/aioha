@@ -81,9 +81,18 @@ export type LoginResult = LoginResultSuccess | LoginResultError
 export interface DiscoverOptions {
   accountIndex?: number
   roles?: KeyTypes[]
+}
 
-  // also known as address index
+export interface DiscoverKeysOptions extends DiscoverOptions {
+  /**
+   * Key index of the derivation path for Ledger provider
+   */
   keyIndex?: number
+  /**
+   * Ask the provider to confirm the key on the device before returning it.
+   * Supported by Ledger when discovering a single key.
+   */
+  confirm?: boolean
 }
 
 export interface DiscUserAuth {
@@ -127,9 +136,15 @@ export interface DiscoverAccSuccess extends BaseResult {
   result: DiscUsers
 }
 
+export interface DiscoverKeySuccess extends BaseResult {
+  success: true
+  result: DiscUserAuth[]
+}
+
 export type OperationResult = OperationSuccess | OperationError
 export type OperationResultObj = OperationSuccessObj | OperationError
 export type DiscoverAccResult = DiscoverAccSuccess | OperationError
+export type DiscoverKeyResult = DiscoverKeySuccess | OperationError
 
 interface SignOperationSuccess<T = string> extends BaseResult {
   success: true

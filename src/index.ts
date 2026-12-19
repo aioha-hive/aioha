@@ -30,7 +30,10 @@ import {
   DiscoverAccResult,
   VscFer,
   AuthAction,
-  AuthType
+  AuthType,
+  KeyDiscStream,
+  DiscoverKeysOptions,
+  DiscoverKeyResult
 } from './types.js'
 import { SimpleEventEmitter } from './lib/event-emitter.js'
 import { AppMetaType } from './lib/hiveauth-wrapper.js'
@@ -468,7 +471,8 @@ export class Aioha implements AiohaOperations {
    * Discover accounts that are available to connect for the provider.
    * @param provider The provider which must be registered already.
    * @param stream Stream of accounts discovered
-   * @returns Object mapping available account username -> details. The details type may be dependent on the selected provider.
+   * @param options Discovery options
+   * @returns Object mapping available account username -> details. The details available may be dependent on the selected provider.
    */
   async discoverAccounts(
     provider: LoginProvider,
@@ -477,6 +481,22 @@ export class Aioha implements AiohaOperations {
   ): Promise<DiscoverAccResult> {
     if (!this.providers[provider]) return error(4201, provider + ' provider is not registered')
     return await this.providers[provider].discoverAccounts(stream, options)
+  }
+
+  /**
+   * Discover public keys that are associated with the provider.
+   * @param provider The provider which must be registered already.
+   * @param stream Stream of public keys discovered
+   * @param options Discovery options
+   * @returns
+   */
+  async discoverPubKeys(
+    provider: LoginProvider,
+    stream?: KeyDiscStream,
+    options?: DiscoverKeysOptions
+  ): Promise<DiscoverKeyResult> {
+    if (!this.providers[provider]) return error(4201, provider + ' provider is not registered')
+    return await this.providers[provider].discoverPubKeys(stream, options)
   }
 
   /**

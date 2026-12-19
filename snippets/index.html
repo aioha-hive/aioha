@@ -114,6 +114,23 @@
             )
           )
         }
+        document.getElementById('discover-keys').onclick = async () => {
+          const aidx = parseInt(document.getElementById('discover-keys-accidx').value)
+          const kidx = parseInt(document.getElementById('discover-keys-keyidx').value)
+          console.log(
+            await aioha.discoverPubKeys(
+              document.getElementById('discover-keys-prov').value,
+              (s) => console.log('Discovered key stream', s),
+              {
+                accountIndex: !isNaN(aidx) && aidx >= 0 ? aidx : undefined,
+                roles: [KeyTypes.Owner, KeyTypes.Active, KeyTypes.Posting, KeyTypes.Memo],
+                // roles: [KeyTypes.Active],
+                keyIndex: !isNaN(kidx) && kidx >= 0 ? kidx : undefined,
+                confirm: document.getElementById('discover-keys-confirm').checked
+              }
+            )
+          )
+        }
         document.getElementById('switch-user').onclick = async () => {
           let nextUser = document.getElementById('switch-user-username').value
           if (nextUser) {
@@ -236,22 +253,6 @@
             )
           )
         }
-        document.getElementById('vsc-call').onclick = async () => {
-          let payload = document.getElementById('vsc-payload').value
-          try {
-            payload = JSON.parse(payload)
-          } catch {}
-          console.log(
-            await aioha.vscCallContract(
-              document.getElementById('vsc-contract-id').value,
-              document.getElementById('vsc-action').value,
-              payload,
-              parseInt(document.getElementById('vsc-rc-limit').value),
-              JSON.parse(document.getElementById('vsc-intents').value),
-              document.getElementById('vsc-radio-posting').checked ? KeyTypes.Posting : KeyTypes.Active
-            )
-          )
-        }
         document.getElementById('rpc-send').onclick = async () => {
           let payload = document.getElementById('rpc-body').value
           try {
@@ -287,15 +288,20 @@
     <button id="switch-user">Switch User</button>
     <h2>Account Discovery</h2>
     <select id="discover-accs-prov">
-      <option value="keychain">Keychain</option>
-      <option value="hivesigner">HiveSigner</option>
-      <option value="hiveauth">HiveAuth</option>
       <option value="ledger">Ledger</option>
-      <option value="peakvault">Peak Vault</option>
       <option value="metamasksnap">MetaMask Snap</option>
     </select>
     <input type="number" id="discover-accs-accidx" placeholder="Account Index" style="width: 100px" />
     <button id="discover-accs">Discover Accounts</button>
+    <h2>Key Discovery</h2>
+    <select id="discover-keys-prov">
+      <option value="ledger">Ledger</option>
+      <option value="metamasksnap">MetaMask Snap</option>
+    </select>
+    <input type="number" id="discover-keys-accidx" placeholder="Account Index" style="width: 100px" />
+    <input type="number" id="discover-keys-keyidx" placeholder="Key Index" style="width: 100px" />
+    <label><input type="checkbox" id="discover-keys-confirm" />Confirm?</label>
+    <button id="discover-keys">Discover Keys</button>
     <h2>Encrypt Memo</h2>
     <input type="text" id="memo-to-enc" placeholder="Enter memo to encrypt" style="width: 300px" />
     <input type="text" id="memo-enc-recipient" placeholder="Recipient username" style="width: 130px" />
@@ -371,19 +377,6 @@
     <textarea type="text" id="comment-body" placeholder="Body"></textarea>
     <textarea type="text" id="comment-json" placeholder="Json"></textarea><br />
     <button id="comment-btn">Comment</button>
-    <h2>Magi Contract Call</h2>
-    <input type="text" id="vsc-contract-id" placeholder="Contract ID" style="width: 250px" />
-    <input type="text" id="vsc-action" placeholder="Action" />
-    <input type="number" id="vsc-rc-limit" placeholder="RC Limit" /><br /><br />
-    <textarea id="vsc-payload" placeholder="Payload" style="width: 300px"></textarea>
-    <textarea id="vsc-intents" placeholder="Intents" style="width: 300px">[]</textarea>
-    <br />
-    <input type="radio" id="vsc-radio-posting" name="vsc-call-auth" value="vsc-call-posting" checked />
-    <label for="vsc-radio-posting">Posting</label><br />
-    <input type="radio" id="vsc-radio-active" name="vsc-call-auth" value="vsc-call-active" />
-    <label for="vsc-radio-active">Active</label><br /><br />
-    <button id="vsc-call">Call Contract</button>
-    <br />
     <h2>Send RPC request</h2>
     <textarea id="rpc-body" placeholder="Request Body" style="width: 300px; height: 50px; margin-bottom: 10px"></textarea><br />
     <button id="rpc-send">Send Request</button>

@@ -11,12 +11,16 @@ import {
   AccountDiscStream,
   DiscoverOptions,
   DiscoverAccResult,
+  DiscoverKeysOptions,
+  DiscoverKeyResult,
+  KeyDiscStream,
   Providers,
   PersistentLoginMetamaskSnap,
   LoginResultError,
   SignOperationResultObjHF26,
   AccountAuths,
-  DiscUsers
+  DiscUsers,
+  DiscUserAuth
 } from '../types.js'
 import { AiohaProviderBase } from './provider.js'
 import type { MetaMaskInpageProvider, RequestArguments } from '@metamask/providers'
@@ -45,6 +49,11 @@ interface SnapResponsePublicKeys {
     role: KeyTypes
   }[]
 }
+interface SnapKeyRequest {
+  role: KeyTypes
+  accountIndex: number
+  addressIndex?: number
+}
 interface SnapResponseMemo {
   buffer: string
 }
@@ -58,6 +67,13 @@ const SNAP_VERSION = '1.7.0'
 const SNAP_NOT_CONNECTED_ERR = error(4900, 'Snap is not connected')
 
 const LS_ACC_IDX = 'mmHiveSnapAccIdx'
+
+const ROLE_ADDRESS_INDEX: Record<KeyTypes, number> = {
+  [KeyTypes.Owner]: 0,
+  [KeyTypes.Active]: 1,
+  [KeyTypes.Memo]: 3,
+  [KeyTypes.Posting]: 4
+}
 
 export class MetaMaskSnap extends AiohaProviderBase {
   private snap?: SnapData
@@ -238,6 +254,43 @@ export class MetaMaskSnap extends AiohaProviderBase {
       }
     } catch (e: any) {
       return error(5902, e.message)
+    }
+  }
+
+  async discoverPubKeys(stream?: KeyDiscStream, options?: DiscoverKeysOptions): Promise<DiscoverKeyResult> {
+    if (!(await this.initSnap())) return SNAP_NOT_CONNECTED_ERR
+    try {
+      const roles =
+        !options || !Array.isArray(options.roles) || options.roles.length === 0
+          ? [KeyTypes.Owner, KeyTypes.Active, KeyTypes.Posting, KeyTypes.Memo]
+          : options.roles
+      const accIdx = Math.max(0, Math.trunc(options?.accountIndex ?? 0))
+      const response = (await this.invokeSnap('hive_getPublicKeys', {
+        keys:
+          typeof options?.keyIndex === 'number' && options.keyIndex >= 0
+            ? [{ accountIndex: accIdx, addressIndex: options?.keyIndex }]
+            : roles.map((role) => ({ role, accountIndex: accIdx }))
+      })) as SnapResponsePublicKeys
+      const result: DiscUserAuth[] = []
+      let stopped = false
+      for (let i = 0; i < response.publicKeys.length; i++) {
+        if (stopped) break
+        const responseKey = response.publicKeys[i]
+        const path = `m/44'/3054'/${responseKey.accountIndex}'/0/${responseKey.addressIndex}`
+        const key: DiscUserAuth = {
+          pubkey: responseKey.publicKey,
+          path,
+          role: responseKey.role
+        }
+        result.push(key)
+        if (typeof stream === 'function') stream(key, () => (stopped = true))
+      }
+      return {
+        success: true,
+        result
+      }
+    } catch (e: any) {
+      return error(5902, e?.message ?? e?.toString())
     }
   }
 

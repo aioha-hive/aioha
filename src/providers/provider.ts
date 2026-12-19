@@ -12,6 +12,7 @@ import {
   AuthType,
   DiscoverOptions,
   DiscoverAccResult,
+  KeyDiscStream,
   KeyTypes,
   LoginOptions,
   LoginOptionsNI,
@@ -21,7 +22,9 @@ import {
   PersistentLogin,
   SignOperationResult,
   SignOperationResultObj,
-  SignOperationResultObjHF26
+  SignOperationResultObjHF26,
+  DiscoverKeysOptions,
+  DiscoverKeyResult
 } from '../types.js'
 import { createVote, createComment, createUnstakeHive, createUnstakeHiveByVests } from '../opbuilder.js'
 import { AiohaClient, hivePerVests, getAccounts, getAccountsErrored } from '../rpc.js'
@@ -31,6 +34,7 @@ import type { HF26Operation, HF26Transaction } from '@aioha/types/dist/hive/hf26
 import { error } from '../lib/errors.js'
 
 const HF26_UNSUPPORTED_ERR = error(4200, 'HF26 serialized tx signing is not supported for this provider')
+const DISC_UNSUPPORTED_ERR = error(4200, 'discovery is not supported for this provider')
 
 export abstract class AiohaProviderBase implements AiohaOperations {
   protected rpc: AiohaClient
@@ -94,7 +98,11 @@ export abstract class AiohaProviderBase implements AiohaOperations {
   }
 
   async discoverAccounts(_?: AccountDiscStream, _2?: DiscoverOptions): Promise<DiscoverAccResult> {
-    return error(4200, 'discovery is not supported for this provider')
+    return DISC_UNSUPPORTED_ERR
+  }
+
+  async discoverPubKeys(_?: KeyDiscStream, _2?: DiscoverKeysOptions): Promise<DiscoverKeyResult> {
+    return DISC_UNSUPPORTED_ERR
   }
 
   request(args: RequestArguments): Promise<unknown> {
