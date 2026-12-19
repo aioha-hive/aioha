@@ -1,4 +1,4 @@
-import type { IOnlineEncryptionProvider, IOnlineSignatureProvider, ITransaction, TPublicKey, TRole } from '@hiveio/wax'
+import type { IOnlineEncryptionProvider, IOnlineSignatureProvider, ISignatureTransaction, TPublicKey, TRole } from '@hiveio/wax'
 import type { Aioha } from '../index.js'
 import { AiohaRpcError } from '../jsonrpc/eip1193-types.js'
 import { KeyTypes, Providers } from '../types.js'
@@ -50,8 +50,8 @@ export class WaxAiohaSigner implements IOnlineSignatureProvider, IOnlineEncrypti
     return new WaxAiohaSigner(aioha, role)
   }
 
-  public async signTransaction(transaction: ITransaction): Promise<void> {
-    transaction.performOperationEncryption(this)
+  public async signTransaction(transaction: ISignatureTransaction): Promise<void> {
+    await transaction.performOperationEncryption?.(this)
 
     const signed =
       this.aioha.getCurrentProvider() === Providers.MetaMaskSnap
@@ -61,7 +61,7 @@ export class WaxAiohaSigner implements IOnlineSignatureProvider, IOnlineEncrypti
     for (const sig of signed.result.signatures) transaction.addSignature(sig)
   }
 
-  public async encryptData(buffer: string, recipient: TPublicKey): Promise<string> {
+  public async encryptData(buffer: string, recipient: TPublicKey, _nonce?: number): Promise<string> {
     const result = await this.aioha.encryptMemoWithKeys(buffer.startsWith('#') ? buffer : `#${buffer}`, KeyTypes.Memo, [
       recipient
     ])

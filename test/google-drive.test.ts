@@ -179,9 +179,9 @@ describe('Google Drive crypto helpers', () => {
       const publicKey = await wallet.importKey(encryptionKey)
 
       const ours = await encryptWalletData(content, encryptionKey, BigInt(1234567890123456))
-      expect(wallet.decryptData(ours, publicKey)).toBe(content)
+      expect(await wallet.decryptData(ours, publicKey)).toBe(content)
 
-      const theirs = wallet.encryptData(content, publicKey, undefined, 1234567890123456)
+      const theirs = await wallet.encryptData(content, publicKey, undefined, 1234567890123456)
       expect(await decryptWalletData(theirs, encryptionKey)).toBe(content)
     } finally {
       await bk.delete()
@@ -426,7 +426,7 @@ describe('GoogleDriveProvider', () => {
       const publicKey = await wallet.importKey(encryptionKey)
       storage.files.set(
         'wallet.json',
-        wallet.encryptData(
+        await wallet.encryptData(
           JSON.stringify({
             version: '3.0.0',
             hive: { accounts: { alice: { roleDefinitions: { posting: { privateKey: ALICE_WIF } } } } }

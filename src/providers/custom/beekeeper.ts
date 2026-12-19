@@ -26,10 +26,10 @@ import {
 export type Sha256Function = (message: Uint8Array) => Promise<Uint8Array> | Uint8Array
 
 export interface BeekeeperWallet {
-  importKey(wif: string): Promise<string> | string
-  signDigest(publicKey: string, sigDigest: string): string
-  encryptData(content: string, key: string, anotherKey?: string, nonce?: number): string
-  decryptData(content: string, key: string, anotherKey?: string): string
+  importKey(wif: string): Promise<string>
+  signDigest(publicKey: string, sigDigest: string): Promise<string>
+  encryptData(content: string, key: string, anotherKey?: string, nonce?: number): Promise<string>
+  decryptData(content: string, key: string, anotherKey?: string): Promise<string>
 }
 
 export interface PersistentLoginBeekeeper extends PersistentLoginBase {
@@ -162,7 +162,7 @@ export class BeekeeperProvider extends AiohaProviderBase implements WalletKeyPro
       if (!keys[keyType]) throw ''
       const recipientKey = keyType === KeyTypes.Memo ? keys.memo : keys[keyType].key_auths[0][0]
       const ownKey = this.getKey(keyType)
-      const encoded = this.wallet.encryptData(message, ownKey, recipientKey)
+      const encoded = await this.wallet.encryptData(message, ownKey, recipientKey)
       return { success: true, result: encoded }
     } catch {
       return { success: false, errorCode: 5000, error: 'failed to encrypt memo' }
@@ -174,7 +174,7 @@ export class BeekeeperProvider extends AiohaProviderBase implements WalletKeyPro
     try {
       const ownKey = this.getKey(keyType)
       const results: { [pub: string]: string } = {}
-      for (const k of recipientKeys) results[k] = this.wallet.encryptData(message, ownKey, k)
+      for (const k of recipientKeys) results[k] = await this.wallet.encryptData(message, ownKey, k)
       return { success: true, result: results }
     } catch {
       return { success: false, errorCode: 5000, error: 'failed to encrypt memo' }
@@ -185,7 +185,7 @@ export class BeekeeperProvider extends AiohaProviderBase implements WalletKeyPro
     this.emitMemoReq()
     try {
       const key = this.getKey(keyType)
-      const decoded = this.wallet.decryptData(memo, key)
+      const decoded = await this.wallet.decryptData(memo, key)
       return { success: true, result: decoded }
     } catch {
       return { success: false, errorCode: 5000, error: 'failed to decrypt memo' }
@@ -197,7 +197,7 @@ export class BeekeeperProvider extends AiohaProviderBase implements WalletKeyPro
     try {
       const key = this.getKey(keyType)
       const digest = await this.sha256Fn(new TextEncoder().encode(message))
-      const sig = this.wallet.signDigest(key, toHex(digest))
+      const sig = await this.wallet.signDigest(key, toHex(digest))
       return { success: true, result: sig, publicKey: key }
     } catch {
       return { success: false, errorCode: 5000, error: 'failed to sign message' }
@@ -227,7 +227,7 @@ export class BeekeeperProvider extends AiohaProviderBase implements WalletKeyPro
       this.emitSignTx()
       const { transactionDigest } = await import(/* webpackChunkName: 'tx-digest' */ '@aioha/tx-digest')
       const { digest } = await transactionDigest(tx, this.rpc.chainId, this.sha256Fn)
-      const sig = this.wallet.signDigest(key, toHex(digest))
+      const sig = await this.wallet.signDigest(key, toHex(digest))
       const result: HF26SignedTransaction = { ...tx, signatures: [sig] }
       return { success: true, result }
     } catch {
