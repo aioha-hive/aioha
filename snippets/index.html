@@ -104,10 +104,14 @@
         document.getElementById('discover-accs').onclick = async () => {
           const idx = parseInt(document.getElementById('discover-accs-accidx').value)
           console.log(
-            await aioha.discoverAccounts(document.getElementById('discover-accs-prov').value, null, {
-              accountIndex: !isNaN(idx) && idx >= 0 ? idx : undefined,
-              roles: [KeyTypes.Owner, KeyTypes.Active, KeyTypes.Posting, KeyTypes.Memo]
-            })
+            await aioha.discoverAccounts(
+              document.getElementById('discover-accs-prov').value,
+              (s) => console.log('Discovered account stream', s),
+              {
+                accountIndex: !isNaN(idx) && idx >= 0 ? idx : undefined,
+                roles: [KeyTypes.Owner, KeyTypes.Active, KeyTypes.Posting, KeyTypes.Memo]
+              }
+            )
           )
         }
         document.getElementById('switch-user').onclick = async () => {
