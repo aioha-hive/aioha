@@ -41,11 +41,11 @@
     "@hiveio/wax": "^2.1.0",
     "@metamask/providers": "^22.1.1",
     "esbuild-loader": "^4.5.0",
-    "typescript": "^7.0.2",
-    "vitest": "^4.1.10",
-    "webpack": "^5.109.1",
-    "webpack-bundle-analyzer": "^4.10.2",
-    "webpack-cli": "^5.1.4"
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2",
+    "webpack": "^5.114.1",
+    "webpack-bundle-analyzer": "^5.4.3",
+    "webpack-cli": "^7.3.3"
   },
   "peerDependencies": {
     "@hiveio/wax": "^2.1.0"
