@@ -1,10 +1,9 @@
-import type { LegacyOperation, LegacySignedTransaction, LegacyTransaction } from '@aioha/types/dist/hive/legacy.js'
+import type { LegacyOperation, LegacyTransaction } from '@aioha/types/dist/hive/legacy.js'
 import type { HF26Operation, HF26SignedTransaction, HF26Transaction } from '@aioha/types/dist/hive/hf26.js'
 import { sha256 } from '@noble/hashes/sha2.js'
 import { AiohaProviderBase, type WalletKeyProvider } from '../provider.js'
 import { constructTxHeader } from '../../opbuilder.js'
 import { AiohaClient, broadcastTxHF26 } from '../../rpc.js'
-import { oldToHF26Operation, oldToHF26Tx } from '../../lib/hf26-adapter.js'
 import { error, UNK_BC_ERROR, UNK_SBC_ERROR } from '../../lib/errors.js'
 import {
   decryptMemo as decryptMemoData,

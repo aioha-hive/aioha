@@ -1,4 +1,4 @@
-import type { LegacyOperation, LegacySignedTransaction, LegacyTransaction } from '@aioha/types/dist/hive/legacy.js'
+import type { LegacyOperation, LegacyTransaction } from '@aioha/types/dist/hive/legacy.js'
 import {
   LoginOptions,
   LoginResult,
@@ -29,7 +29,6 @@ import { SimpleEventEmitter } from '../lib/event-emitter.js'
 import type { HF26Operation, HF26SignedTransaction, HF26Transaction } from '@aioha/types/dist/hive/hf26.js'
 import { AiohaRpcError } from '../jsonrpc/eip1193-types.js'
 import { type AiohaClient, broadcastTxHF26, getKeyRefs } from '../rpc.js'
-import { oldToHF26Operation, oldToHF26Tx } from '../lib/hf26-adapter.js'
 import { constructTxHeader } from '../opbuilder.js'
 import { error, loginError, UNK_BC_ERROR, UNK_SBC_ERROR } from '../lib/errors.js'
 

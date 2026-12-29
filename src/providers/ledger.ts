@@ -22,7 +22,7 @@ import {
   DiscUserAuth,
   SignOperationResultObjHF26
 } from '../types.js'
-import { type AiohaClient, broadcastTx, broadcastTxHF26, getKeyRefs } from '../rpc.js'
+import { type AiohaClient, broadcastTxHF26, getKeyRefs } from '../rpc.js'
 import { constructTxHeader } from '../opbuilder.js'
 import { sha256 } from '../lib/sha256-browser.js'
 import { SimpleEventEmitter } from '../lib/event-emitter.js'
