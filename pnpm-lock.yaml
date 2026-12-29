@@ -12,8 +12,8 @@ importers:
         specifier: ^1.0.0
         version: 1.0.0
       '@aioha/tx-digest':
-        specifier: ^2.1.1
-        version: 2.1.1
+        specifier: ^2.2.0
+        version: 2.2.0
       '@aioha/types':
         specifier: ^1.0.0
         version: 1.0.0
@@ -60,9 +60,6 @@ packages:
   '@aioha/ledger-app-hive@1.0.0':
     resolution: {integrity: sha512-6I7UbakZBDA1aXk3bz8f1UNS2KrYBzDr1BgMGbb4VguCamYD3xpdRamXhV3Pus0ZCHoqKsCf7rO/kaCUouwpNw==}
     engines: {node: '>=18.0.0'}
-
-  '@aioha/tx-digest@2.1.1':
-    resolution: {integrity: sha512-MH2cg6tSjaxOBSCetNbeeGT3LN8YDei5tbG7KmaMLNfr+bSFLWVXz77+Nvwej3I3QjSuAaEHt8ZJxH7qEA7Cpg==}
 
   '@aioha/tx-digest@2.2.0':
     resolution: {integrity: sha512-qkd/9mnB7yp0RhQPhmYQGjYSn4BEn5ocJXrs8p05ye+954TCoUvgGie1+IH7ndZf2YEJ1GKXpuXQzlkydXuBgA==}
@@ -1738,8 +1735,6 @@ snapshots:
       bip32-path: 0.4.2
       bs58: 5.0.0
       varint: 6.0.0
-
-  '@aioha/tx-digest@2.1.1': {}
 
   '@aioha/tx-digest@2.2.0': {}
 

@@ -57,7 +57,7 @@
   },
   "dependencies": {
     "@aioha/ledger-app-hive": "^1.0.0",
-    "@aioha/tx-digest": "^2.1.1",
+    "@aioha/tx-digest": "^2.2.0",
     "@aioha/types": "^1.0.0",
     "@noble/curves": "^2.5.1",
     "@noble/hashes": "^2.4.0"
