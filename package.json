@@ -60,6 +60,6 @@
     "@aioha/tx-digest": "^2.1.1",
     "@aioha/types": "^1.0.0",
     "@noble/curves": "^2.5.1",
-    "@noble/hashes": "^2.5.1"
+    "@noble/hashes": "^2.4.0"
   }
 }
