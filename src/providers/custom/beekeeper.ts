@@ -204,22 +204,8 @@ export class BeekeeperProvider extends AiohaProviderBase implements WalletKeyPro
     }
   }
 
-  async signTx(tx: LegacyTransaction, keyType: KeyTypes): Promise<SignOperationResultObj> {
-    const signed = await this.signTxHF26(oldToHF26Tx(tx), keyType)
-    if (!signed.success) return signed
-    const result: LegacySignedTransaction = {
-      ...structuredClone(tx),
-      signatures: signed.result.signatures
-    }
-    return { success: true, result }
-  }
-
-  async signAndBroadcastTx(tx: LegacyOperation[], keyType: KeyTypes): Promise<SignOperationResult> {
-    return await this.signAndBroadcastTxHF26(
-      tx.map((t) => oldToHF26Operation(t)),
-      keyType
-    )
-  }
+  signTx = this.signFwd
+  signAndBroadcastTx = this.signBcFwd
 
   async signTxHF26(tx: HF26Transaction, keyType: KeyTypes): Promise<SignOperationResultObjHF26> {
     try {
@@ -243,11 +229,7 @@ export class BeekeeperProvider extends AiohaProviderBase implements WalletKeyPro
       const { transactionDigest } = await import(/* webpackChunkName: 'tx-digest' */ '@aioha/tx-digest')
       const txId = (await transactionDigest(unsignedTx, this.rpc.chainId, this.sha256Fn)).txId
       const broadcasted = await broadcastTxHF26(signedTx.result, this.rpc.api, [...this.rpc.fallbackApis])
-      if (broadcasted.error)
-        return error(
-          broadcasted.error.code ?? -32603,
-          broadcasted.error.message ?? UNK_BC_ERROR
-        )
+      if (broadcasted.error) return error(broadcasted.error.code ?? -32603, broadcasted.error.message ?? UNK_BC_ERROR)
       return { success: true, result: txId }
     } catch {
       return error(5000, UNK_SBC_ERROR)

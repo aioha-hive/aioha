@@ -391,25 +391,8 @@ export class MetaMaskSnap extends AiohaProviderBase {
     }
   }
 
-  async signTx(tx: LegacyTransaction, keyType: KeyTypes): Promise<SignOperationResultObj> {
-    const signed = await this.signTxHF26(oldToHF26Tx(tx), keyType)
-    if (!signed.success) return signed
-    const result: LegacySignedTransaction = {
-      ...structuredClone(tx),
-      signatures: signed.result.signatures
-    }
-    return {
-      success: true,
-      result
-    }
-  }
-
-  async signAndBroadcastTx(tx: LegacyOperation[], keyType: KeyTypes): Promise<SignOperationResult> {
-    return await this.signAndBroadcastTxHF26(
-      tx.map((t) => oldToHF26Operation(t)),
-      keyType
-    )
-  }
+  signTx = this.signFwd
+  signAndBroadcastTx = this.signBcFwd
 
   async signTxHF26(tx: HF26Transaction, keyType: KeyTypes): Promise<SignOperationResultObjHF26> {
     try {

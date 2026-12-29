@@ -19,13 +19,15 @@ import {
   DiscoverKeyResult,
   KeyDiscStream,
   DiscUsers,
-  DiscUserAuth
+  DiscUserAuth,
+  SignOperationResultObjHF26
 } from '../types.js'
-import { type AiohaClient, broadcastTx, getKeyRefs } from '../rpc.js'
+import { type AiohaClient, broadcastTx, broadcastTxHF26, getKeyRefs } from '../rpc.js'
 import { constructTxHeader } from '../opbuilder.js'
 import { sha256 } from '../lib/sha256-browser.js'
 import { SimpleEventEmitter } from '../lib/event-emitter.js'
 import { error, loginError, UNK_BC_ERROR, UNK_SBC_ERROR } from '../lib/errors.js'
+import { HF26Operation, HF26Transaction } from '@aioha/types'
 
 const CONN_ERROR = 'Failed to establish connection to the device'
 const MEMO_ERROR = 'Memo cryptography is not supported in Ledger provider'
@@ -428,7 +430,10 @@ export class Ledger extends AiohaProviderBase {
     }
   }
 
-  async signTx(tx: LegacyTransaction, keyType: KeyTypes): Promise<SignOperationResultObj> {
+  signTx = this.signFwd
+  signAndBroadcastTx = this.signBcFwd
+
+  async signTxHF26(tx: HF26Transaction, keyType: KeyTypes): Promise<SignOperationResultObjHF26> {
     if (!(await this.checkConnection())) return connectionFailedError
     if (!this.path) throw new Error('no path?')
     try {
@@ -447,14 +452,14 @@ export class Ledger extends AiohaProviderBase {
     }
   }
 
-  async signAndBroadcastTx(tx: LegacyOperation[], keyType: KeyTypes): Promise<SignOperationResult> {
+  async signAndBroadcastTxHF26(tx: HF26Operation[], keyType: KeyTypes): Promise<SignOperationResult> {
     try {
-      const unsignedTx = (await constructTxHeader(tx, this.rpc.api)) as LegacyTransaction
-      const signedTx = await this.signTx(unsignedTx, KeyTypes.Active)
+      const unsignedTx = (await constructTxHeader(tx, this.rpc.api)) as HF26Transaction
+      const signedTx = await this.signTxHF26(unsignedTx, KeyTypes.Active)
       if (!signedTx.success) return signedTx
       const app = await this.getLib()
-      const txId = app.getTxId(unsignedTx)
-      const broadcasted = await broadcastTx(signedTx.result, this.rpc.api)
+      const txId = await app.getTxId(unsignedTx)
+      const broadcasted = await broadcastTxHF26(signedTx.result, this.rpc.api)
       if (broadcasted.error) return error(broadcasted.error.code ?? -32603, broadcasted.error.message ?? UNK_BC_ERROR)
       else
         return {

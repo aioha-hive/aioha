@@ -9,8 +9,8 @@ importers:
   .:
     dependencies:
       '@aioha/ledger-app-hive':
-        specifier: ^0.0.3
-        version: 0.0.3
+        specifier: ^1.0.0
+        version: 1.0.0
       '@aioha/tx-digest':
         specifier: ^2.1.1
         version: 2.1.1
@@ -57,12 +57,15 @@ importers:
 
 packages:
 
-  '@aioha/ledger-app-hive@0.0.3':
-    resolution: {integrity: sha512-4OohtL0SCM8gDdYBOyEYEBSz1v0Ke3EKTBOKRDLmdJFN9X3bKohSlFIwGWjie7wIa4DVrmMaL5lIV1AvMQVYSA==}
+  '@aioha/ledger-app-hive@1.0.0':
+    resolution: {integrity: sha512-6I7UbakZBDA1aXk3bz8f1UNS2KrYBzDr1BgMGbb4VguCamYD3xpdRamXhV3Pus0ZCHoqKsCf7rO/kaCUouwpNw==}
     engines: {node: '>=18.0.0'}
 
   '@aioha/tx-digest@2.1.1':
     resolution: {integrity: sha512-MH2cg6tSjaxOBSCetNbeeGT3LN8YDei5tbG7KmaMLNfr+bSFLWVXz77+Nvwej3I3QjSuAaEHt8ZJxH7qEA7Cpg==}
+
+  '@aioha/tx-digest@2.2.0':
+    resolution: {integrity: sha512-qkd/9mnB7yp0RhQPhmYQGjYSn4BEn5ocJXrs8p05ye+954TCoUvgGie1+IH7ndZf2YEJ1GKXpuXQzlkydXuBgA==}
 
   '@aioha/types@1.0.0':
     resolution: {integrity: sha512-odKrRDBA3WESBB9cIXmxAWbkyku+jcRWZMvtENHjhZd2JQyXNDLR94frw+oOpebWoamC0zfaF4vaIekt78xy2A==}
@@ -1724,13 +1727,17 @@ packages:
 
 snapshots:
 
-  '@aioha/ledger-app-hive@0.0.3':
+  '@aioha/ledger-app-hive@1.0.0':
     dependencies:
+      '@aioha/tx-digest': 2.2.0
+      '@aioha/types': 1.0.0
       bip32-path: 0.4.2
       bs58: 5.0.0
       varint: 6.0.0
 
   '@aioha/tx-digest@2.1.1': {}
+
+  '@aioha/tx-digest@2.2.0': {}
 
   '@aioha/types@1.0.0': {}
 

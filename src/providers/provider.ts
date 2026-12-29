@@ -2,6 +2,7 @@ import type { AuthorityType } from '@aioha/types/dist/hive/common.js'
 import type {
   CommentOptionsOperation,
   LegacyOperation,
+  LegacySignedTransaction,
   LegacyTransaction,
   WithdrawVestingOperation
 } from '@aioha/types/dist/hive/legacy.js'
@@ -32,6 +33,7 @@ import { RequestArguments, AiohaRpcError } from '../jsonrpc/eip1193-types.js'
 import { SimpleEventEmitter } from '../lib/event-emitter.js'
 import type { HF26Operation, HF26Transaction } from '@aioha/types/dist/hive/hf26.js'
 import { error } from '../lib/errors.js'
+import { oldToHF26Operation, oldToHF26Tx } from '../lib/hf26-adapter.js'
 
 const HF26_UNSUPPORTED_ERR = error(4200, 'HF26 serialized tx signing is not supported for this provider')
 const DISC_UNSUPPORTED_ERR = error(4200, 'discovery is not supported for this provider')
@@ -91,6 +93,26 @@ export abstract class AiohaProviderBase implements AiohaOperations {
 
   async signAndBroadcastTxHF26(tx: HF26Operation[], keyType: KeyTypes): Promise<SignOperationResult> {
     return HF26_UNSUPPORTED_ERR
+  }
+
+  protected async signFwd(tx: LegacyTransaction, keyType: KeyTypes): Promise<SignOperationResultObj> {
+    const signed = await this.signTxHF26(oldToHF26Tx(tx), keyType)
+    if (!signed.success) return signed
+    const result: LegacySignedTransaction = {
+      ...structuredClone(tx),
+      signatures: signed.result.signatures
+    }
+    return {
+      success: true,
+      result
+    }
+  }
+
+  protected async signBcFwd(tx: LegacyOperation[], keyType: KeyTypes): Promise<SignOperationResult> {
+    return await this.signAndBroadcastTxHF26(
+      tx.map((t) => oldToHF26Operation(t)),
+      keyType
+    )
   }
 
   loginNonInteractive(username: string, options: LoginOptionsNI): LoginResult {
