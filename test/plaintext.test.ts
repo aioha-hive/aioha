@@ -35,7 +35,7 @@ const voteTxLegacy: LegacyTransaction = {
   extensions: []
 }
 
-const createProvider = (wif?: string) => new PlaintextKeyProvider(wif, new AiohaClient('https://api.test'))
+const createProvider = (wif?: string) => new PlaintextKeyProvider(wif, new AiohaClient('https://api.test'), sha256)
 
 const digestOfMessage = (message: string) => sha256(new TextEncoder().encode(message))
 

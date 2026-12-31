@@ -22,7 +22,7 @@ describe('WalletKeyProvider', () => {
     const session = bk.createSession('test-salt')
     const created = await session.createWallet('test-wallet', 'password', true)
     wallet = created.wallet
-    plaintext = new PlaintextKeyProvider()
+    plaintext = new PlaintextKeyProvider(undefined, undefined, sha256)
     beekeeper = new BeekeeperProvider(wallet, {}, new AiohaClient(), new SimpleEventEmitter(), sha256)
   })
 

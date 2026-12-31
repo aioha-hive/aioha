@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { createWaxFoundation } from '@hiveio/wax'
+import { sha256 } from '@noble/hashes/sha2.js'
 import { Aioha } from '../src/index.js'
 import { PlaintextKeyProvider } from '../src/providers/custom/plaintext.js'
 import { WaxAiohaSigner } from '../src/lib/wax-signer.js'
@@ -10,7 +11,7 @@ const TAPOS_BLOCK_ID = '0000000000000000000000000000000000000000'
 const EXPIRATION = new Date(Date.now() + 30 * 60 * 1000)
 
 const createAioha = async () => {
-  const provider = new PlaintextKeyProvider(TEST_WIF)
+  const provider = new PlaintextKeyProvider(TEST_WIF, undefined, sha256)
   const aioha = new Aioha()
   aioha.registerCustomProvider('plaintext', provider)
   const login = await aioha.login('plaintext', 'techcoderx', { keyType: KeyTypes.Posting })

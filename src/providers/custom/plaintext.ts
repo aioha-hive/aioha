@@ -1,6 +1,5 @@
 import type { LegacyOperation, LegacyTransaction } from '@aioha/types/dist/hive/legacy.js'
 import type { HF26Operation, HF26SignedTransaction, HF26Transaction } from '@aioha/types/dist/hive/hf26.js'
-import { sha256 } from '@noble/hashes/sha2.js'
 import { AiohaProviderBase, type WalletKeyProvider } from '../provider.js'
 import { constructTxHeader } from '../../opbuilder.js'
 import { AiohaClient, broadcastTxHF26 } from '../../rpc.js'
@@ -29,6 +28,9 @@ import {
   SignOperationResultObj,
   SignOperationResultObjHF26
 } from '../../types.js'
+import { sha256Bytes } from '../../lib/sha256-browser.js'
+
+type sha256fn = (message: Uint8Array) => Promise<Uint8Array> | Uint8Array
 
 /**
  * Plaintext private key provider using noble crypto.
@@ -45,13 +47,15 @@ export class PlaintextKeyProvider extends AiohaProviderBase implements WalletKey
   private user?: string
   private defaultWif?: string
   private keys: Partial<Record<KeyTypes, string>> = {}
+  private sha256: sha256fn
 
-  constructor(wif?: string, rpc: AiohaClient = new AiohaClient()) {
+  constructor(wif?: string, rpc: AiohaClient = new AiohaClient(), sha256: sha256fn = sha256Bytes) {
     super(rpc)
     if (typeof wif !== 'undefined') {
       getPublicKeyFromWif(wif)
       this.defaultWif = wif
     }
+    this.sha256 = sha256
   }
 
   /**
@@ -222,7 +226,7 @@ export class PlaintextKeyProvider extends AiohaProviderBase implements WalletKey
     try {
       const wif = this.getWif(keyType)
       const { transactionDigest } = await import(/* webpackChunkName: 'tx-digest' */ '@aioha/tx-digest')
-      const { digest } = await transactionDigest(tx, this.rpc.chainId, sha256)
+      const { digest } = await transactionDigest(tx, this.rpc.chainId, this.sha256)
       const result: HF26SignedTransaction = { ...tx, signatures: [signDigest(digest, wif)] }
       return { success: true, result }
     } catch {
@@ -236,7 +240,7 @@ export class PlaintextKeyProvider extends AiohaProviderBase implements WalletKey
       const signedTx = await this.signTxHF26(unsignedTx, keyType)
       if (!signedTx.success) return signedTx
       const { transactionDigest } = await import(/* webpackChunkName: 'tx-digest' */ '@aioha/tx-digest')
-      const txId = (await transactionDigest(unsignedTx, this.rpc.chainId, sha256)).txId
+      const txId = (await transactionDigest(unsignedTx, this.rpc.chainId, this.sha256)).txId
       const broadcasted = await broadcastTxHF26(signedTx.result, this.rpc.api, [...this.rpc.fallbackApis])
       if (broadcasted.error) return error(broadcasted.error.code ?? -32603, broadcasted.error.message ?? UNK_BC_ERROR)
       return { success: true, result: txId }

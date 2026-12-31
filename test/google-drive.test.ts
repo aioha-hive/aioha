@@ -145,7 +145,7 @@ const createMockDrive = () => {
 const createProvider = (
   storage: WalletStorage,
   passwordProvider: GoogleDriveProviderOptions['passwordProvider'] = async () => ({ password: PASSWORD }),
-  signer: GoogleDriveProviderOptions['signer'] = new PlaintextKeyProvider()
+  signer: GoogleDriveProviderOptions['signer'] = new PlaintextKeyProvider(undefined, undefined, sha256)
 ) => {
   const provider = new GoogleDriveProvider(
     { storage, passwordProvider, signer },
@@ -566,7 +566,7 @@ describe('GoogleDriveProvider', () => {
 describe('GoogleDriveProvider with an explicit signer', () => {
   it('injects drive keys into an explicit plaintext signer', async () => {
     const storage = new MemoryStorage()
-    const signer = new PlaintextKeyProvider()
+    const signer = new PlaintextKeyProvider(undefined, undefined, sha256)
     const provider = new GoogleDriveProvider(
       {
         storage,
@@ -653,7 +653,7 @@ describe('GoogleDriveProvider with Google Drive storage', () => {
       const storeProvider = new GoogleDriveProvider({
         tokenProvider: drive.tokenProvider,
         passwordProvider: async () => ({ password: PASSWORD }),
-        signer: new PlaintextKeyProvider()
+        signer: new PlaintextKeyProvider(undefined, undefined, sha256)
       })
       const stored = await storeProvider.storeKey(KeyTypes.Posting, 'alice', ALICE_WIF)
       expect(stored.success).toBe(true)
@@ -662,7 +662,7 @@ describe('GoogleDriveProvider with Google Drive storage', () => {
       const provider = new GoogleDriveProvider({
         tokenProvider: drive.tokenProvider,
         passwordProvider: async () => ({ password: PASSWORD }),
-        signer: new PlaintextKeyProvider()
+        signer: new PlaintextKeyProvider(undefined, undefined, sha256)
       })
       const login = await provider.login('alice', {})
       expect(login.success).toBe(true)
