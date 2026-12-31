@@ -1,5 +1,5 @@
 // HiveAuth HAS client, lazily loaded on the first HiveAuth request.
-// The AES helpers (and @noble/hashes) are imported statically so they are bundled
+// The AES helpers are imported statically so they are bundled
 // into this same chunk instead of being fetched separately.
 // https://github.com/hiveauth/hive-auth-wrapper/blob/master/has-wrapper.js
 import { aesDecrypt, aesEncrypt } from './hiveauth-aes.js'
